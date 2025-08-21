@@ -1,0 +1,114 @@
+
+import React, { useState, useEffect } from 'react';
+import DesktopLayout from './components/layout/DesktopLayout';
+import MobileLayout from './components/layout/MobileLayout';
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { User } from '@/entities/User';
+import PinLoginPage from './pages/PinLogin';
+
+const useMediaQuery = (query) => {
+  const [matches, setMatches] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    if (media.matches !== matches) {
+      setMatches(media.matches);
+    }
+    const listener = () => {
+      setMatches(media.matches);
+    };
+    media.addEventListener('change', listener);
+    return () => media.removeEventListener('change', listener);
+  }, [matches, query]);
+
+  return matches;
+};
+
+export default function Layout({ children, currentPageName }) {
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const [user, setUser] = useState(null);
+  const [isPinVerified, setPinVerified] = useState(sessionStorage.getItem('pin_verified') === 'true');
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const currentUser = await User.me();
+        setUser(currentUser);
+        if (!currentUser.pin) {
+          // If user has no PIN set, bypass verification
+          setPinVerified(true);
+        }
+      } catch (e) {
+        // Not logged in
+        setUser(null);
+        setPinVerified(true); // No need for PIN if not logged in
+      }
+      setIsLoading(false);
+    };
+    checkAuth();
+  }, []);
+  
+  if (isLoading) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center bg-gray-100">
+        {/* You can add a nice spinner here */}
+        {/* For example, a simple spinner: */}
+        {/* <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div> */}
+      </div>
+    );
+  }
+
+  if (user && !isPinVerified) {
+    return <PinLoginPage onPinVerified={() => {
+      setPinVerified(true);
+      sessionStorage.setItem('pin_verified', 'true');
+    }} user={user} />;
+  }
+
+  return (
+    <SidebarProvider>
+      <style>{`
+        :root {
+          --background: 240 5% 96%;
+          --foreground: 240 6% 10%;
+          --primary: 142.1 76.2% 36.3%; /* #49A00B */
+          --primary-foreground: 355.7 100% 97.3%;
+          
+          --card: 0 0% 100%;
+          --card-foreground: 240 6% 10%;
+
+          --glass-bg: rgba(255, 255, 255, 0.6);
+          --glass-border: rgba(200, 200, 200, 0.3);
+        }
+
+        .dark {
+          --background: 240 4% 12%;
+          --foreground: 0 0% 98%;
+          --primary: 142.1 70.2% 42.3%;
+          --primary-foreground: 355.7 100% 97.3%;
+
+          --card: 240 4% 15%;
+          --card-foreground: 0 0% 98%;
+
+          --glass-bg: rgba(20, 20, 20, 0.5);
+          --glass-border: rgba(60, 60, 60, 0.3);
+        }
+        
+        .primary-gradient {
+          background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(142.1 76.2% 26.3%) 100%);
+        }
+      `}</style>
+      
+      {isDesktop ? (
+        <DesktopLayout currentPageName={currentPageName}>
+          {children}
+        </DesktopLayout>
+      ) : (
+        <MobileLayout currentPageName={currentPageName}>
+          {children}
+        </MobileLayout>
+      )}
+    </SidebarProvider>
+  );
+}

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Package.json Validator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .editor {
+            font-family: 'Fira Code', monospace;
+            tab-size: 2;
+            -moz-tab-size: 2;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow-x: auto;
+        }
+        .line-numbers {
+            font-family: 'Fira Code', monospace;
+            text-align: right;
+            user-select: none;
+        }
+        .json-key {
+            color: #9c5c30;
+        }
+        .json-string {
+            color: #6a8759;
+        }
+        .json-number {
+            color: #6897bb;
+        }
+        .json-boolean {
+            color: #cc7832;
+        }
+        .json-null {
+            color: #cc7832;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+    <div class="max-w-6xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mt-4">Package.json Validator & Formatter</h1>
+            <p class="text-gray-600 mt-2">Paste your package.json content to validate and format it</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Input Section -->
+            <div class="bg-white rounded-lg shadow-md p-4">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Input</h2>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Paste your package.json content:</label>
+                    <div class="relative border border-gray-300 rounded-md overflow-hidden">
+                        <div class="absolute left-0 top-0 bottom-0 bg-gray-100 w-10 flex items-start pt-2 pl-2 line-numbers" id="input-line-numbers"></div>
+                        <textarea id="json-input" class="pl-12 py-2 w-full h-96 resize-none editor" placeholder='Paste your package.json here...' spellcheck="false"></textarea>
+                    </div>
+                </div>
+                <button id="validate-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition duration-200 flex items-center justify-center">
+                    <i class="fas fa-check-circle mr-2"></i> Validate & Format
+                </button>
+            </div>
+
+            <!-- Output Section -->
+            <div class="bg-white rounded-lg shadow-md p-4">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Output</h2>
+                <div id="result-container" class="hidden mb-4">
+                    <div id="success-alert" class="hidden bg-green-50 border-l-4 border-green-500 p-4 mb-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-green-400"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-green-700">
+                                    <span class="font-medium">Success!</span>
+                                    <span id="success-message">Your JSON is valid.</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="error-alert" class="hidden bg-red-50 border-l-4 border-red-500 p-4 mb-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-exclamation-circle text-red-400"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-red-700">
+                                    <span class="font-medium">Error!</span>
+                                    <span id="error-message">Invalid JSON format.</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="border border-gray-300 rounded-md overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 bg-gray-100 w-10 flex items-start pt-2 pl-2 line-numbers" id="output-line-numbers"></div>
+                    <pre id="json-output" class="pl-12 py-2 w-full h-96 overflow-auto editor"></pre>
+                </div>
+                <button id="copy-btn" class="w-full mt-4 bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-md transition duration-200 flex items-center justify-center hidden">
+                    <i class="fas fa-copy mr-2"></i> Copy Formatted JSON
+                </button>
+            </div>
+        </div>
+
+        <!-- Common Errors Section -->
+        <div class="bg-white rounded-lg shadow-md p-6 mt-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Common JSON Errors in package.json</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-red-50 p-4 rounded-lg">
+                    <h3 class="font-semibold text-red-800 flex items-center">
+                        <i class="fas fa-times-circle mr-2"></i> Trailing Commas
+                    </h3>
+                    <p class="text-sm text-red-700 mt-2">JSON doesn't allow trailing commas after the last property in an object or array.</p>
+                    <pre class="bg-red-100 p-2 rounded mt-2 text-xs">{
+  "key": "value",
+  // ...no comma here
+}</pre>
+                </div>
+                <div class="bg-red-50 p-4 rounded-lg">
+                    <h3 class="font-semibold text-red-800 flex items-center">
+                        <i class="fas fa-times-circle mr-2"></i> Comments
+                    </h3>
+                    <p class="text-sm text-red-700 mt-2">JSON doesn't support comments (// or /* */). Remove all comments.</p>
+                    <pre class="bg-red-100 p-2 rounded mt-2 text-xs">{
+  // This comment is invalid
+  "key": "value"
+}</pre>
+                </div>
+                <div class="bg-red-50 p-4 rounded-lg">
+                    <h3 class="font-semibold text-red-800 flex items-center">
+                        <i class="fas fa-times-circle mr-2"></i> Line Breaks in Strings
+                    </h3>
+                    <p class="text-sm text-red-700 mt-2">String values can't contain direct line breaks. Use \n instead.</p>
+                    <pre class="bg-red-100 p-2 rounded mt-2 text-xs">{
+  "script": "npm run build &"
+           + "npm run start"  // Invalid
+}</pre>
+                </div>
+                <div class="bg-red-50 p-4 rounded-lg">
+                    <h3 class="font-semibold text-red-800 flex items-center">
+                        <i class="fas fa-times-circle mr-2"></i> Single Quotes
+                    </h3>
+                    <p class="text-sm text-red-700 mt-2">JSON requires double quotes for both keys and string values.</p>
+                    <pre class="bg-red-100 p-2 rounded mt-2 text-xs">{
+  'key': 'value'  // Invalid - use double quotes
+}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const jsonInput = document.getElementById('json-input');
+            const jsonOutput = document.getElementById('json-output');
+            const validateBtn = document.getElementById('validate-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            const resultContainer = document.getElementById('result-container');
+            const successAlert = document.getElementById('success-alert');
+            const errorAlert = document.getElementById('error-alert');
+            const successMessage = document.getElementById('success-message');
+            const errorMessage = document.getElementById('error-message');
+            const inputLineNumbers = document.getElementById('input-line-numbers');
+            const outputLineNumbers = document.getElementById('output-line-numbers');
+
+            // Pre-populate with example JSON
+            const exampleJson = `{
+  "name": "cebu-lechon-pos",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "dev:backend": "cd backend && npm run dev",
+    "build:backend": "cd backend && npm run build",
+    "start:backend": "cd backend && npm start",
+    "start:fullstack": "concurrently \\"npm run start:backend\\" \\"npm run preview\\"",
+    "dev:fullstack": "concurrently \\"npm run dev:backend\\" \\"npm run dev\\"",
+    "build:fullstack": "npm run build:backend && npm run build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "type-check": "tsc --noEmit",
+    "test": "npm run test:frontend && npm run test:backend",
+    "test:frontend": "vitest run",
+    "test:backend": "cd backend && npm test"
+  },
+  "dependencies": {
+    "@radix-ui/react-label": "^2.1.7",
+    "@radix-ui/react-select": "^2.2.6",
+    "@radix-ui/react-slot": "^1.2.3",
+    "@radix-ui/react-switch": "^1.2.6",
+    "@tailwindcss/vite": "^4.1.12",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^0.540.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-router-dom": "^7.8.1",
+    "tailwind-merge": "^3.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.33.0",
+    "@tailwindcss/postcss": "^4.1.12",
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^5.0.0",
+    "autoprefixer": "^10.4.21",
+    "concurrently": "^8.2.0",
+    "eslint": "^9.33.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.3.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.12",
+    "tw-animate-css": "^1.3.7",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.39.1",
+    "vite": "^7.1.2"
+  }
+}`;
+
+            jsonInput.value = exampleJson;
+            updateLineNumbers(jsonInput, inputLineNumbers);
+
+            // Update line numbers on input
+            jsonInput.addEventListener('input', function() {
+                updateLineNumbers(jsonInput, inputLineNumbers);
+            });
+
+            // Validate and format JSON
+            validateBtn.addEventListener('click', function() {
+                try {
+                    const jsonData = JSON.parse(jsonInput.value);
+                    const formattedJson = JSON.stringify(jsonData, null, 2);
+                    
+                    // Apply syntax highlighting
+                    jsonOutput.innerHTML = syntaxHighlight(formattedJson);
+                    updateLineNumbers(jsonOutput, outputLineNumbers);
+                    
+                    // Show success
+                    successAlert.classList.remove('hidden');
+                    errorAlert.classList.add('hidden');
+                    resultContainer.classList.remove('hidden');
+                    copyBtn.classList.remove('hidden');
+                    
+                    successMessage.textContent = 'Your package.json is valid and properly formatted.';
+                } catch (error) {
+                    // Show error
+                    errorAlert.classList.remove('hidden');
+                    successAlert.classList.add('hidden');
+                    resultContainer.classList.remove('hidden');
+                    copyBtn.classList.add('hidden');
+                    
+                    errorMessage.textContent = `Error: ${error.message}`;
+                    jsonOutput.textContent = error.message;
+                }
+            });
+
+            // Copy formatted JSON to clipboard
+            copyBtn.addEventListener('click', function() {
+                const textToCopy = jsonOutput.textContent;
+                navigator.clipboard.writeText(textToCopy).then(function() {
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check mr-2"></i> Copied!';
+                    setTimeout(function() {
+                        copyBtn.innerHTML = originalText;
+                    }, 2000);
+                });
+            });
+
+            // Update line numbers
+            function updateLineNumbers(element, lineNumberElement) {
+                const lineCount = element.value.split('\n').length;
+                let numbers = '';
+                for (let i = 1; i <= lineCount; i++) {
+                    numbers += i + '\n';
+                }
+                lineNumberElement.innerHTML = numbers;
+            }
+
+            // Syntax highlighting for JSON
+            function syntaxHighlight(json) {
+                json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                    let cls = 'json-number';
+                    if (/^"/.test(match)) {
+                        if (/:$/.test(match)) {
+                            cls = 'json-key';
+                        } else {
+                            cls = 'json-string';
+                        }
+                    } else if (/true|false/.test(match)) {
+                        cls = 'json-boolean';
+                    } else if (/null/.test(match)) {
+                        cls = 'json-null';
+                    }
+                    return '<span class="' + cls + '">' + match + '</span>';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

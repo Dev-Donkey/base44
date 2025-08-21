@@ -1,0 +1,57 @@
+{
+  "name": "Product",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Product name"
+    },
+    "sku": {
+      "type": "string",
+      "description": "Stock keeping unit"
+    },
+    "barcode": {
+      "type": "string",
+      "description": "Product barcode"
+    },
+    "category": {
+      "type": "string",
+      "description": "Product category"
+    },
+    "price": {
+      "type": "number",
+      "description": "Unit price"
+    },
+    "cost": {
+      "type": "number",
+      "description": "Unit cost"
+    },
+    "stock_quantity": {
+      "type": "number",
+      "default": 0,
+      "description": "Current stock quantity"
+    },
+    "min_stock": {
+      "type": "number",
+      "default": 0,
+      "description": "Minimum stock alert level"
+    },
+    "branch_id": {
+      "type": "string",
+      "description": "Associated branch ID"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Product active status"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Product image URL"
+    }
+  },
+  "required": [
+    "name",
+    "price"
+  ]
+}
